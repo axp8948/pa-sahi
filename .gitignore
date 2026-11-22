@@ -1,0 +1,24 @@
+# Evaluation images are downloaded separately (see data/visdrone_subset/README.md)
+data/visdrone_subset/images/
+
+# Local benchmark outputs
+results/reproduced/
+visdrone_results/
+runs/
+
+# Ultralytics downloads the COCO checkpoint on first use
+/yolov8s.pt
+
+# Python / environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ultralytics/
+
+# LaTeX build files
+*.aux
+*.log
+*.synctex.gz
+
+.DS_Store

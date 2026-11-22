@@ -1,0 +1,11 @@
+# Inference and evaluation environment used for every result in the paper
+# (Python 3.10). Fine-tuning used Ultralytics 8.4.46; see training/.
+ultralytics==8.4.37
+ultralytics-thop==2.0.18
+sahi==0.11.36
+torch==2.11.0
+torchvision==0.26.0
+numpy==2.2.6
+opencv-python==4.11.0.86
+pillow==12.2.0
+shapely==2.1.2

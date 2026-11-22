@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this code or benchmark, please cite the paper."
+title: "PA-SAHI: Perspective-Aware Adaptive Slicing"
+authors:
+  - family-names: Pandey
+    given-names: Anmol
+    affiliation: "The University of Texas at Arlington"
+  - family-names: Wang
+    given-names: Chenxi
+    affiliation: "The University of Texas at Arlington"
+repository-code: "https://github.com/axp8948/pa-sahi"
+license: AGPL-3.0-only
+keywords:
+  - small-object detection
+  - sliced inference
+  - SAHI
+  - perspective
+  - YOLOv8
+  - VisDrone
+preferred-citation:
+  type: article
+  title: "Perspective-Aware Adaptive Slicing for Small-Object Detection in Elevated-Camera Surveillance: A VisDrone Benchmark with a Parking-Lot Motivation"
+  authors:
+    - family-names: Pandey
+      given-names: Anmol
+      affiliation: "The University of Texas at Arlington"
+    - family-names: Wang
+      given-names: Chenxi
+      affiliation: "The University of Texas at Arlington"
+  year: 2026

@@ -1,0 +1,185 @@
+% PA-SAHI architecture diagram (v4: single-column, 3 rows x 2 columns, snake order).
+% Row 1: (a) -> (b); row 2: (d) <- (c); row 3: (e) -> (f).
+% Compile standalone (e.g. `tectonic fig_architecture_v4.tex`) and include fig_architecture_v4.pdf
+% at \columnwidth.
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{newtxtext,newtxmath}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds}
+
+\definecolor{farc}{HTML}{2F6DB5}
+\definecolor{midc}{HTML}{E0A100}
+\definecolor{nearc}{HTML}{C0392B}
+\definecolor{detc}{HTML}{1E8449}
+\definecolor{boxfill}{HTML}{F4F6F8}
+\definecolor{lotc}{HTML}{D9DCE0}
+\definecolor{gl}{HTML}{B8BCC2}
+\definecolor{gm}{HTML}{8A9099}
+\definecolor{gd}{HTML}{4A5058}
+
+\tikzset{
+  car/.style={draw=black!65, line width=0.25pt, rounded corners=0.4pt},
+  stage/.style={draw=black!70, line width=0.6pt, rounded corners=3pt, fill=boxfill,
+                align=center, font=\footnotesize, inner sep=3pt},
+  flow/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.8pt, black!75},
+  stagecap/.style={font=\footnotesize\bfseries, align=center},
+  sub/.style={font=\scriptsize, align=center, text=black!80},
+}
+
+% Elevated-camera scene on a 4.2 x 2.7 canvas (y = 0 is the near edge).
+\newcommand{\scene}{%
+  \fill[lotc] (0,0) rectangle (4.2,2.7);
+  \fill[black!8] (0,2.55) rectangle (4.2,2.7);
+  \begin{scope}
+    \clip (0,0) rectangle (4.2,2.7);
+    \foreach \x in {-1.2,0.2,1.6,2.6,4.0,5.4}
+      \draw[white, line width=0.5pt, overlay] ($(2.1,2.55)!0.62!(\x,0)$) -- (\x,0);
+  \end{scope}
+  % far rows
+  \foreach \x/\c in {0.25/farc,0.50/gm,0.75/midc,1.25/gd,1.50/nearc,
+                     1.75/farc,2.25/gl,2.50/midc,3.00/gd,3.25/farc,3.75/nearc}
+    \fill[\c!80, car] (\x,2.30) rectangle ++(0.16,0.09);
+  \foreach \x/\c in {0.40/gd,0.90/farc,1.15/nearc,1.65/gl,2.15/midc,
+                     2.65/gd,2.90/farc,3.40/gm,3.65/midc}
+    \fill[\c!80, car] (\x,2.02) rectangle ++(0.16,0.09);
+  % mid rows
+  \foreach \x/\c in {0.15/nearc,0.60/gm,1.50/farc,1.95/midc,2.85/gd,3.30/nearc}
+    \fill[\c!80, car] (\x,1.42) rectangle ++(0.32,0.18);
+  \foreach \x/\c in {0.40/farc,1.30/gl,1.75/nearc,2.65/midc,3.55/gd}
+    \fill[\c!80, car] (\x,1.04) rectangle ++(0.32,0.18);
+  % near row
+  \foreach \x/\c in {0.10/gd,0.95/farc,2.45/nearc,3.35/midc}
+    \fill[\c!80, car] (\x,0.22) rectangle ++(0.62,0.36);
+}
+
+% Scenes are drawn at 0.9 scale: 3.78 x 2.43 (half-sizes below).
+\def\sc{0.9}
+\def\hw{1.89}
+\def\hh{1.215}
+% Column centres (left, right) and row centres.
+\def\colL{1.89}
+\def\colR{6.62}
+\def\rowA{1.215}
+\def\rowB{-2.95}
+\def\rowC{-6.6}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+%% ======================= ROW 1: (a) -> (b) =======================
+
+%% ---------------- (a) Input frame ----------------
+\begin{scope}[shift={(\colL-\hw,\rowA-\hh)}, scale=\sc]
+  \scene
+  \draw[black!70, line width=0.6pt] (0,0) rectangle (4.2,2.7);
+\end{scope}
+\node[stagecap] at (\colL,\rowA-\hh-0.29) {(a) Input frame $I$};
+\node[sub] at (\colL,\rowA-\hh-0.65) {elevated camera, $W\times H$};
+
+%% ---------------- (b) Perspective-aware strips + slices ----------------
+\begin{scope}[shift={(\colR-\hw,\rowA-\hh)}, scale=\sc]
+  \begin{scope}[opacity=0.45] \scene \end{scope}
+
+  % far strip R1: s1 small, o1 large (two overlapping rows)
+  \foreach \x in {0,0.48,0.96,1.44,1.92,2.40,2.88,3.36,3.60}
+    \foreach \y in {1.80,2.10}
+      \draw[farc, line width=0.45pt, fill=farc, fill opacity=0.07] (\x,\y) rectangle ++(0.6,0.6);
+  % mid strip R2
+  \foreach \x in {0,0.85,1.70,2.55,3.20}
+    \draw[midc, line width=0.6pt, fill=midc, fill opacity=0.08] (\x,0.92) rectangle ++(1.0,0.86);
+  % near strip R3: s3 large, o3 small; positions i*delta plus the edge tile at L - s3
+  \foreach \x in {0,1.26,2.52,2.80}
+    \draw[nearc, line width=0.7pt, fill=nearc, fill opacity=0.07] (\x,0.02) rectangle ++(1.4,0.86);
+
+  \draw[black!80, line width=0.6pt, dashed] (0,0.9) -- (4.2,0.9) (0,1.8) -- (4.2,1.8);
+  \draw[black!70, line width=0.6pt] (0,0) rectangle (4.2,2.7);
+
+  % depth labels
+  \node[font=\scriptsize\bfseries, text=farc,  rotate=90] at (-0.17,2.25) {far};
+  \node[font=\scriptsize\bfseries, text=midc!85!black, rotate=90] at (-0.17,1.35) {mid};
+  \node[font=\scriptsize\bfseries, text=nearc, rotate=90] at (-0.17,0.45) {near};
+\end{scope}
+\node[stagecap] at (\colR,\rowA-\hh-0.29) {(b) Perspective-aware slicing};
+\node[sub] at (\colR,\rowA-\hh-0.65) {$K{=}3$ strips: $s_1 < s_2 < s_3$};
+\node[sub] at (\colR,\rowA-\hh-1.0) {$o_1 \ge o_2 \ge o_3$,\; $s_k \propto \min(W,H)$};
+
+\draw[flow] (\colL+\hw+0.04,\rowA) -- (\colR-\hw-0.33,\rowA);
+
+%% ======================= ROW 2: (d) <- (c) =======================
+
+%% ---------------- (c) Detector ----------------
+\node[stage, minimum width=3.0cm, minimum height=2.4cm, fill=detc!10, draw=detc!80!black]
+  (det) at (\colR,\rowB)
+  {\textbf{Detector} $\mathcal{M}$\\[1pt] YOLOv8s\\[4pt]
+   {\scriptsize shared weights,}\\ {\scriptsize one pass per tile}};
+\node[stagecap] at (\colR,\rowB-1.5) {(c) Detection};
+\node[sub] at (\colR,\rowB-1.9) {$N_{\mathrm{total}} = 1 + \sum_{k} N^{(k)}_{\mathrm{cols}} N^{(k)}_{\mathrm{rows}}$};
+
+% per-strip tile batches into the detector, routed down the right margin
+% (nested so the three paths never cross: near -> top, far -> bottom)
+\draw[flow, nearc, rounded corners=3pt] (\colR+\hw,\rowA-\sc*0.9) -- (\colR+\hw+0.2,\rowA-\sc*0.9)
+  -- (\colR+\hw+0.2,\rowB+0.6) -- (det.east |- 0,\rowB+0.6);
+\draw[flow, midc!90!black, rounded corners=3pt] (\colR+\hw,\rowA) -- (\colR+\hw+0.38,\rowA)
+  -- (\colR+\hw+0.38,\rowB) -- (det.east |- 0,\rowB);
+\draw[flow, farc, rounded corners=3pt] (\colR+\hw,\rowA+\sc*0.9) -- (\colR+\hw+0.56,\rowA+\sc*0.9)
+  -- (\colR+\hw+0.56,\rowB-0.6) -- (det.east |- 0,\rowB-0.6);
+\node[sub, text=nearc, anchor=south west, inner sep=1pt] at (\colR+1.52,\rowB+0.62) {$R_3$};
+\node[sub, text=midc!80!black, anchor=south west, inner sep=1pt] at (\colR+1.52,\rowB+0.02) {$R_2$};
+\node[sub, text=farc, anchor=south west, inner sep=1pt] at (\colR+1.52,\rowB-0.58) {$R_1$};
+
+% full-frame pass on the unsliced image
+\draw[flow, black!60, dashed, rounded corners=3pt] (\colL+\hw,\rowA-0.9) -- (\colL+\hw+0.37,\rowA-0.9)
+  -- (\colL+\hw+0.37,\rowB+0.75) -- (det.west |- 0,\rowB+0.75);
+\node[sub, anchor=east] at (\colL+\hw+0.32,\rowA-\hh-1.12) {full-frame pass on $I$};
+
+%% ---------------- (d) Remap & pool ----------------
+\node[stage, minimum width=3.0cm, minimum height=2.4cm] (remap) at (\colL,\rowB)
+  {\textbf{Remap} to\\ global coords.\\[2pt]
+   {\scriptsize $(b_x{+}x_0,\; b_y{+}y_0)$}\\[5pt]
+   \textbf{Pool} $\mathcal{D}_{\mathrm{raw}}$\\[1pt]
+   {\scriptsize vehicle classes}};
+\node[stagecap] at (\colL,\rowB-1.5) {(d) Remap \& pool};
+\node[sub] at (\colL,\rowB-1.86) {tile origin $(x_0,y_0)$};
+
+\draw[flow] (det.west |- 0,\rowB-0.3) -- (remap.east |- 0,\rowB-0.3);
+
+%% ======================= ROW 3: (e) -> (f) =======================
+
+%% ---------------- (e) IoS-NMS ----------------
+\node[stage, minimum width=3.0cm, minimum height=2.4cm, text depth=1.2cm] (nms) at (\colL,\rowC)
+  {\textbf{Greedy NMS}\\ IoS metric, $\tau = 0.5$};
+\begin{scope}[shift={(\colL,\rowC-0.25)}]
+  \draw[nearc, line width=0.8pt] (-0.55,-0.28) rectangle (0.55,0.36);
+  \draw[farc,  line width=0.8pt] (-0.30,-0.15) rectangle (0.20,0.20);
+  \node[font=\tiny, align=center] at (0,-0.6)
+    {IoU $\ll 1$,\; IoS $\approx 1$\\ $\Rightarrow$ lower-confidence box removed};
+\end{scope}
+\node[stagecap] at (\colL,\rowC-1.5) {(e) IoS-NMS merge};
+\node[sub] at (\colL,\rowC-1.86) {class-agnostic, cross-scale};
+
+% (d) -> (e), routed down the left margin
+\draw[flow, rounded corners=3pt] (remap.west) -- (\colL-\hw+0.08,\rowB)
+  -- (\colL-\hw+0.08,\rowC) -- (nms.west);
+
+%% ---------------- (f) Output ----------------
+\begin{scope}[shift={(\colR-\hw,\rowC-\hh)}, scale=\sc]
+  \scene
+  \foreach \x in {0.25,0.50,0.75,1.25,1.50,1.75,2.25,2.50,3.00,3.25,3.75}
+    \draw[detc, line width=0.45pt] (\x-0.03,2.27) rectangle ++(0.22,0.15);
+  \foreach \x in {0.40,0.90,1.15,1.65,2.15,2.65,2.90,3.40,3.65}
+    \draw[detc, line width=0.45pt] (\x-0.03,1.99) rectangle ++(0.22,0.15);
+  \foreach \x in {0.15,0.60,1.50,1.95,2.85,3.30}
+    \draw[detc, line width=0.6pt] (\x-0.04,1.38) rectangle ++(0.40,0.26);
+  \foreach \x in {0.40,1.30,1.75,2.65,3.55}
+    \draw[detc, line width=0.6pt] (\x-0.04,1.00) rectangle ++(0.40,0.26);
+  \foreach \x in {0.10,0.95,2.45,3.35}
+    \draw[detc, line width=0.8pt] (\x-0.05,0.17) rectangle ++(0.72,0.46);
+  \draw[black!70, line width=0.6pt] (0,0) rectangle (4.2,2.7);
+\end{scope}
+\node[stagecap] at (\colR,\rowC-\hh-0.29) {(f) Output $\mathcal{D}_{\mathrm{final}}$};
+\node[sub] at (\colR,\rowC-\hh-0.65) {merged vehicle detections};
+
+\draw[flow] (nms.east) -- (\colR-\hw-0.04,\rowC);
+
+\end{tikzpicture}
+\end{document}

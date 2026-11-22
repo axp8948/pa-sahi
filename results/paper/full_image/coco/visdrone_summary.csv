@@ -1,0 +1,2 @@
+method,avg_detections,avg_gt,avg_slices,avg_time_sec,avg_far,avg_mid,avg_near,avg_confidence,avg_precision,avg_recall,avg_f1,avg_far_recall,avg_mid_recall,avg_near_recall,mAP50,mAP50_95,weights
+Full-image,19.4,59.5,1.0,0.04,4.9,9.3,5.2,0.534,0.833,0.319,0.441,0.137,0.538,0.738,0.2656,0.1825,coco

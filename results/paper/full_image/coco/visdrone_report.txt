@@ -1,0 +1,15 @@
+VisDrone — unsliced full-image baseline
+================================================================================
+
+Model: yolov8s.pt
+Method: Full-image
+Post-processing: detector NMS only (no tiles, no IoS merge)
+Confidence: 0.25
+Match IoU threshold: 0.5
+Images tested: 422
+
+Method            Dets    GT   Slc   Time   Prec    Rec     F1   mAP50  mAP50-95
+------------------------------------------------------------------------------------------
+Full-image        19.4  59.5   1.0   0.04  0.833  0.319  0.441  0.2656    0.1825
+
+Far/Mid/Near recall: 0.137 / 0.538 / 0.738
