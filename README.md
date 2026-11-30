@@ -102,18 +102,18 @@ This runs the tiling checks, every sliced method with both sets of weights, the 
 
 ```bash
 # Sliced methods, COCO weights (paper Table 3)
-python benchmark/visDrone_benchmark.py --model yolov8s.pt --published-baselines \
+python benchmark/visDrone_benchmark.py --model yolov8s.pt \
     --no-visualization --output-dir results/reproduced/coco
 
 # Sliced methods, fine-tuned weights (paper Table 4)
-python benchmark/visDrone_benchmark.py --model weights/yolov8s_visdrone_ft.pt --published-baselines \
+python benchmark/visDrone_benchmark.py --model weights/yolov8s_visdrone_ft.pt \
     --no-visualization --output-dir results/reproduced/finetuned
 
 # Full-image baseline, both weights
 python benchmark/run_full_inference.py --output-root results/reproduced/full_image
 ```
 
-`--published-baselines` gives each method its published post-processing at threshold 0.5: the SAHI library's greedy non-maximum merging with IoS for uniform SAHI, class-wise Cluster-DIoU-NMS for ASAHI, and class-agnostic greedy IoS NMS for PA-SAHI. Drop `--no-visualization` to also save side-by-side images with tiles and detections.
+By default the benchmark uses the paper protocol at threshold 0.5: the SAHI library's greedy non-maximum merging with IoS for uniform SAHI, class-wise Cluster-DIoU-NMS for ASAHI, and class-agnostic greedy IoS NMS for PA-SAHI. `--published-baselines` forces the same settings (kept for compatibility). For a shared IoS-NMS ablation at 0.2, pass `--matched-shared-nms` (not used for the paper tables). Drop `--no-visualization` to also save side-by-side images with tiles and detections.
 
 Slice counts, tiling, and the full-image baseline are deterministic. Detections can vary slightly across hardware and PyTorch backends; the published results were produced on Apple-silicon (MPS) hardware.
 
@@ -138,7 +138,8 @@ sys.path.insert(0, "benchmark")
 from ultralytics import YOLO
 import visDrone_benchmark as vb
 
-vb.PA_SAHI_NMS_THRESHOLD = 0.5           # IoS threshold used in the paper
+# Defaults already use paper τ=0.5; override only if needed:
+# vb.PA_SAHI_NMS_THRESHOLD = 0.5
 
 model = YOLO("weights/yolov8s_visdrone_ft.pt")
 frame = vb.load_frame("frame.jpg")       # BGR array

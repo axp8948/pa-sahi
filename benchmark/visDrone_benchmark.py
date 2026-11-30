@@ -14,10 +14,11 @@ Implementation notes:
      coincide with the far/mid/near evaluation regions.
   3. Resolution scaling (paper Eq. 4) is applied to every image.
   4. Tile height is capped at the strip height.
-  5. --published-baselines (used for every result in the paper) gives each
-     method its published post-processing at threshold 0.5: SAHI library
-     greedy non-maximum merging with IoS, ASAHI class-wise Cluster-DIoU-NMS,
-     and PA-SAHI class-agnostic greedy IoS NMS.
+  5. Defaults match the paper protocol at threshold 0.5: SAHI library greedy
+     non-maximum merging with IoS, ASAHI class-wise Cluster-DIoU-NMS, and
+     PA-SAHI class-agnostic greedy IoS NMS. --published-baselines forces the
+     same settings (kept for compatibility). --matched-shared-nms switches to
+     a shared IoS NMS ablation at 0.2 (not used for the paper tables).
   6. SAHI slice counts come from SAHI's own get_slice_bboxes.
 
 YOLO annotation format (per line, space-separated):
@@ -34,7 +35,7 @@ Expected folder structure (see data/visdrone_subset/README.md):
 
 Usage (from the repository root):
     python benchmark/visDrone_benchmark.py --model yolov8s.pt \
-        --published-baselines --no-visualization --output-dir results/reproduced/coco
+        --no-visualization --output-dir results/reproduced/coco
     (see scripts/run_paper_benchmarks.sh for every run in the paper)
 """
 
@@ -121,20 +122,17 @@ ASAHI_CONFIGS = [
 ]
 
 # ---- NMS ----
-# Shared IoS comparisons use this threshold. Published-baseline mode
-# raises PA-SAHI to 0.5 and does not change this value.
-NMS_THRESHOLD = 0.2
+# Defaults match the paper protocol (τ = 0.5, published merges).
+# --matched-shared-nms switches to a shared IoS ablation at 0.2.
+NMS_THRESHOLD = 0.5
 USE_IOS = True
-# Published-baseline mode (see --published-baselines) sets each method's
-# own cleanup. None means "use NMS_THRESHOLD".
-SAHI_MATCH_THRESHOLD = None
-ASAHI_NMS = "ios"
-PA_SAHI_NMS_THRESHOLD = None
+SAHI_MATCH_THRESHOLD = 0.5
+ASAHI_NMS = "cluster_diou"
+PA_SAHI_NMS_THRESHOLD = 0.5
 
 # ---- Post-processing for the uniform SAHI baselines ----
 #   "greedynmm": reference SAHI library (get_sliced_prediction), class-wise
-#                greedy non-maximum merging with IoS (also used by
-#                --published-baselines, at match threshold 0.5).
+#                greedy non-maximum merging with IoS (paper default at 0.5).
 #   "ios_nms":   uniform tiling through the same in-house pipeline as PA-SAHI
 #                and ASAHI (vehicle-class filter, then class-agnostic greedy
 #                IoS NMS), so every method shares identical post-processing.
@@ -1030,8 +1028,11 @@ def parse_args():
     ap.add_argument("--no-visualization", action="store_true",
                     help="skip the side-by-side comparison images")
     ap.add_argument("--published-baselines", action="store_true",
-                    help="SAHI library merge at IoS 0.5; ASAHI class-wise "
-                         "Cluster-DIoU at 0.5; PA-SAHI class-agnostic IoS at 0.5")
+                    help="force paper protocol (default): SAHI library merge "
+                         "at IoS 0.5; ASAHI Cluster-DIoU at 0.5; PA-SAHI IoS at 0.5")
+    ap.add_argument("--matched-shared-nms", action="store_true",
+                    help="shared IoS NMS at 0.2 for all methods "
+                         "(experimental ablation; not used for paper tables)")
     return ap.parse_args()
 
 
@@ -1046,11 +1047,23 @@ def _default_device():
 
 def apply_args(args):
     global MODEL_PATH, SAHI_POSTPROCESS, OUTPUT_DIR, IMAGE_DIR, ANNOTATION_DIR
-    global MAX_IMAGES, DEVICE, SAVE_SIDE_BY_SIDE
+    global MAX_IMAGES, DEVICE, SAVE_SIDE_BY_SIDE, NMS_THRESHOLD
     global SAHI_MATCH_THRESHOLD, ASAHI_NMS, PA_SAHI_NMS_THRESHOLD
     MODEL_PATH = args.model
     SAHI_POSTPROCESS = args.sahi_postprocess
-    if args.published_baselines:
+    if args.matched_shared_nms and args.published_baselines:
+        raise SystemExit(
+            "Pass only one of --matched-shared-nms or --published-baselines."
+        )
+    if args.matched_shared_nms:
+        # Experimental matched-postprocess ablation (not paper tables).
+        NMS_THRESHOLD = 0.2
+        SAHI_POSTPROCESS = "ios_nms"
+        SAHI_MATCH_THRESHOLD = 0.2
+        ASAHI_NMS = "ios"
+        PA_SAHI_NMS_THRESHOLD = 0.2
+    elif args.published_baselines:
+        # Same as module defaults; kept for compatibility with older docs/scripts.
         SAHI_POSTPROCESS = "greedynmm"
         SAHI_MATCH_THRESHOLD = 0.5
         ASAHI_NMS = "cluster_diou"

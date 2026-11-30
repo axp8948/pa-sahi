@@ -33,6 +33,7 @@ mkdir -p "$OUT"
 for weights in coco finetuned; do
   model=$COCO
   [ "$weights" = finetuned ] && model=$FINETUNED
+  # --published-baselines is optional (paper protocol is now the default) but kept for clarity.
   "$PY" benchmark/visDrone_benchmark.py --model "$model" --published-baselines \
     --no-visualization --output-dir "$OUT/$weights" ${DEVICE_ARGS[@]+"${DEVICE_ARGS[@]}"} \
     2>&1 | tee "$OUT/$weights.log"
