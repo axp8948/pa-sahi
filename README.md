@@ -2,7 +2,7 @@
 
 Code, data annotations, model weights, and benchmark outputs for the paper
 
-> **Perspective-Aware Adaptive Slicing for Small-Object Detection in Elevated-Camera Surveillance: A VisDrone Benchmark with a Parking-Lot Motivation**
+> **Perspective-Aware Adaptive Slicing for Small-Object Detection in Elevated-Camera Surveillance**
 > Anmol Pandey and Chenxi Wang, The University of Texas at Arlington.
 
 Elevated fixed cameras see a scene obliquely: vehicles near the camera span hundreds of pixels while distant vehicles span only tens. Uniform slicing (SAHI) and its adaptive variant ASAHI use a single slice size across the whole frame. PA-SAHI instead divides the frame into horizontal depth strips, gives each strip its own slice size and overlap (small, densely overlapping tiles for the far strip, large tiles for the near strip), scales those sizes with image resolution, and merges the detections from all strips and a full-frame pass with class-agnostic greedy Intersection-over-Smaller (IoS) NMS.

@@ -19,7 +19,7 @@ keywords:
   - VisDrone
 preferred-citation:
   type: article
-  title: "Perspective-Aware Adaptive Slicing for Small-Object Detection in Elevated-Camera Surveillance: A VisDrone Benchmark with a Parking-Lot Motivation"
+  title: "Perspective-Aware Adaptive Slicing for Small-Object Detection in Elevated-Camera Surveillance"
   authors:
     - family-names: Pandey
       given-names: Anmol
